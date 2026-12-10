@@ -1071,6 +1071,8 @@ async function runGpdProject() {
     await GpdPlugin.runProject({
       dataDir: `pointcloud/${folderName}`,
       mode: 'default',
+      // low-memory 配置（12000 宽 standard 的深度阶段内存爆到 5.5GB 被 LMK 杀，
+      // 12GB 机型跑不动）；线程数已在 gpd_low_memory.yaml 中提为 4 提速
       profile: 'low-memory',
     })
     const stitchCostMs = Date.now() - stitchStartAt
