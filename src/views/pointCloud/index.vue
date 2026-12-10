@@ -2282,26 +2282,25 @@ async function init() {
         pointSize: isMobile ? 0.4 : 0.5,
         cameraFov: 60,
         cameraNear: 0.1,
-        cameraFar: 200,
+        cameraFar: 2000, // 渲染单位为分米，2000单位=200米，保证拉远后远端点不被裁剪
       }
 
       renderer = usePointCloudRenderer(container.value, baseConfig)
 
       // ========== 配置相机和缩放限制 ==========
-      // 初始相机高度10米，缩放范围控制为初始的两倍：5米-20米
+      // 渲染单位为分米（1单位=0.1米）：初始相机高度10单位=1米
       const initialCameraHeight = 10
       const cameraConfig = {
         position: { x: 0, y: initialCameraHeight, z: 0 },
         target: { x: 0, y: 0, z: 0 },
         controls: {
-          minDistance: initialCameraHeight / 2, // 5米（初始的1/2）
-          // 采集渲染为分米单位，拉远上限约为改动前20的四倍，便于看到越界点云
-          maxDistance: initialCameraHeight * 8, // 80
+          minDistance: initialCameraHeight / 2, // 5单位=0.5米（初始的1/2）
+          // 拉远上限200单位=20米：横屏下(FOV 60°)竖向可视跨度≈1.155×20≈23米，
+          // 可完整容纳 20×20 米范围的单站点云全貌
+          maxDistance: 200,
           // 垂直旋转上限约110°（超过水平90°）：网格平面在 y=-10，极角上限需超过90°
           // 才能让相机下沉到网格平面高度，上滑到极限时网格呈现地平线（一条线）效果
           maxPolarAngle: (110 * Math.PI) / 180,
-          // minDistance: initialCameraHeight / 10,
-          // maxDistance: initialCameraHeight * 10,
         },
       }
 
@@ -2735,8 +2734,8 @@ onActivated(async () => {
       target: { x: 0, y: 0, z: 0 },
       controls: {
         minDistance: initialCameraHeight / 2,
-        // 采集渲染为分米单位，拉远上限约为改动前20的四倍，便于看到越界点云
-        maxDistance: initialCameraHeight * 8, // 80
+        // 拉远上限200单位=20米，与初始化配置保持一致（横屏可看全20×20米点云）
+        maxDistance: 200,
         // 垂直旋转上限约110°（超过水平90°）：网格平面在 y=-10，极角上限需超过90°
         // 才能让相机下沉到网格平面高度，上滑到极限时网格呈现地平线（一条线）效果
         maxPolarAngle: (110 * Math.PI) / 180,
